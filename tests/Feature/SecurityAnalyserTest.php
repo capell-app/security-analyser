@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+use Capell\AIOrchestrator\Data\AIOrchestratorRuntimeSettingsData;
+use Capell\AIOrchestrator\Support\Ai\AiResponse;
+use Capell\AIOrchestrator\Support\Ai\PrismProvider;
+use Capell\AIOrchestrator\Support\AIOrchestratorModuleRegistry;
+use Capell\AIOrchestrator\Support\AIOrchestratorPolicyGuardrailRegistry;
+use Capell\Core\Actions\Security\RunSecurityWeaknessScanAction;
+use Capell\Core\Contracts\Security\SecurityWeaknessAnalyser;
+use Capell\Core\Contracts\Security\SecurityWeaknessCheck;
+use Capell\Core\Data\Security\SecurityInventoryPackageData;
+use Capell\Core\Data\Security\SecurityPostureInventoryData;
+use Capell\Core\Facades\CapellCore;
+use Capell\Core\Support\Security\SecurityWeaknessRegistry;
+use Capell\SecurityAnalyser\Actions\BuildSecurityPosturePromptAction;
+use Capell\SecurityAnalyser\Exceptions\SecurityAnalyserReviewFailedException;
+use Capell\SecurityAnalyser\Providers\SecurityAnalyserServiceProvider;
+use Capell\SecurityAnalyser\Support\AIOrchestratorSecurityWeaknessAnalyser;
+use Capell\SecurityAnalyser\Support\SecurityAnalyserAIOrchestratorModule;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Log;
+
+function securityInventory(): SecurityPostureInventoryData
+{
+    return new SecurityPostureInventoryData('1.0.0', [new SecurityInventoryPackageData('vendor/example', '1.2.3', trusted: true, enabled: true)], [
+        'app.debug' => true,
+        'secret_key' => true,
+        'database_url' => 'postgres://user:password@example.test/db',
+        'innocent' => 'sk-secret-value',
+    ], [], CarbonImmutable::parse('2026-01-01'));
+}
+
+function securityReviewProvider(string $content, bool $throws = false): PrismProvider
+{
+    return new class($content, $throws) extends PrismProvider
+    {
+        public function __construct(private readonly string $content, private readonly bool $throws)
+        {
+            parent::__construct([]);
+        }
+
+        #[Override]
+        public function chat(array $params): AiResponse
+        {
+            if ($this->throws) {
+                throw new RuntimeException('secret provider response');
+            }
+
+            return new AiResponse($this->content, 1, 'fake', 0.0);
+        }
+    };
+}
+
+beforeEach(function (): void {
+    $registry = new SecurityWeaknessRegistry;
+    $registry->registerCheck(new class implements SecurityWeaknessCheck
+    {
+        #[Override]
+        public function weaknessId(): string
+        {
+            return 'app.debug_enabled';
+        }
+
+        #[Override]
+        public function detect(SecurityPostureInventoryData $inventory): array
+        {
+            return [];
+        }
+    });
+    app()->instance(SecurityWeaknessRegistry::class, $registry);
+    $modules = new AIOrchestratorModuleRegistry;
+    $modules->register(new SecurityAnalyserAIOrchestratorModule);
+    app()->instance(AIOrchestratorModuleRegistry::class, $modules);
+    app()->instance(AIOrchestratorPolicyGuardrailRegistry::class, new AIOrchestratorPolicyGuardrailRegistry);
+    config()->set('capell-security-analyser', require __DIR__ . '/../../config/capell-security-analyser.php');
+});
+
+it('builds a bounded inventory prompt without secret-like environment data', function (): void {
+    config()->set('capell-security-analyser.prompt_byte_budget', 300);
+    $prompt = BuildSecurityPosturePromptAction::run(securityInventory());
+    expect(strlen($prompt))->toBeLessThanOrEqual(300)
+        ->and($prompt)->toContain('vendor/example')
+        ->and($prompt)->not->toContain('secret_key', 'database_url', 'password', 'sk-secret-value');
+});
+
+it('binds the analyser when the installed package runtime is activated', function (): void {
+    CapellCore::registerPackage('capell-app/security-analyser', path: (string) realpath(__DIR__ . '/../..'));
+    CapellCore::forcePackageInstalled('capell-app/security-analyser');
+    app()->register(SecurityAnalyserServiceProvider::class);
+    expect(resolve(SecurityWeaknessAnalyser::class)::class)->toBe(AIOrchestratorSecurityWeaknessAnalyser::class);
+    config()->set('capell-security-analyser.enabled', false);
+    expect(resolve(SecurityWeaknessAnalyser::class)->isAvailable())->toBeFalse();
+});
+
+it('fails closed when the module is absent', function (): void {
+    CapellCore::registerPackage('capell-app/security-analyser', path: (string) realpath(__DIR__ . '/../..'));
+    CapellCore::forcePackageInstalled('capell-app/security-analyser');
+    app()->instance(AIOrchestratorModuleRegistry::class, new AIOrchestratorModuleRegistry);
+    expect((new AIOrchestratorSecurityWeaknessAnalyser)->isAvailable())->toBeFalse();
+});
+
+it('parses registered findings and keeps fingerprints stable', function (): void {
+    $item = ['weakness_id' => 'app.debug_enabled', 'severity' => 'high', 'title' => 'Debug', 'summary' => 'Debug is enabled', 'composer_name' => 'vendor/example', 'confidence' => 1.5, 'evidence' => ['state' => 'enabled']];
+    $unknown = array_replace($item, ['weakness_id' => 'unknown.weakness']);
+    app()->instance(PrismProvider::class, securityReviewProvider(json_encode(['findings' => [$unknown, $item, $item]], JSON_THROW_ON_ERROR)));
+    config()->set('capell-security-analyser.max_findings', 1);
+    $log = Log::spy();
+    $analyser = new AIOrchestratorSecurityWeaknessAnalyser;
+    $first = $analyser->analyse(securityInventory());
+    $second = $analyser->analyse(securityInventory());
+    expect($first)->toHaveCount(1)
+        ->and($first[0]->confidence)->toBe(1.0)
+        ->and($first[0]->remediable)->toBeFalse()
+        ->and($first[0]->composerName)->toBe('vendor/example')
+        ->and($first[0]->fingerprint)->toBe($second[0]->fingerprint);
+    $log->shouldHaveReceived('warning')->with('Security analyser dropped invalid findings.', ['count' => 1])->twice();
+});
+
+it('throws a body-free exception on malformed output or provider failure so Core keeps earlier findings open', function (bool $throws): void {
+    app()->instance(PrismProvider::class, securityReviewProvider('private response body', $throws));
+    $log = Log::spy();
+    $thrown = null;
+    try {
+        (new AIOrchestratorSecurityWeaknessAnalyser)->analyse(securityInventory());
+    } catch (SecurityAnalyserReviewFailedException $exception) {
+        $thrown = $exception;
+    }
+    expect($thrown)->toBeInstanceOf(SecurityAnalyserReviewFailedException::class);
+    assert($thrown instanceof SecurityAnalyserReviewFailedException);
+    expect($thrown->getMessage())->not->toContain('private', 'secret')
+        ->and($thrown->getPrevious())->not->toBeNull();
+    $log->shouldHaveReceived('warning')->once()->withArgs(fn (string $message, array $context): bool => $message === 'Security analyser review failed.' && array_keys($context) === ['exception'] && ! str_contains(json_encode($context, JSON_THROW_ON_ERROR), 'private'));
+})->with([false, true]);
+
+it('is recorded as a failed analyser by the Core scan without resolving earlier analyser findings', function (): void {
+    CapellCore::registerPackage('capell-app/security-analyser', path: (string) realpath(__DIR__ . '/../..'));
+    CapellCore::forcePackageInstalled('capell-app/security-analyser');
+    app()->register(SecurityAnalyserServiceProvider::class);
+    app()->instance(AIOrchestratorRuntimeSettingsData::class, new AIOrchestratorRuntimeSettingsData(['provider' => 'openai'], [], []));
+    config()->set('prism.providers.openai.api_key', 'test-key');
+    app()->instance(PrismProvider::class, securityReviewProvider('not json', false));
+    $log = Log::spy();
+
+    $result = RunSecurityWeaknessScanAction::run();
+
+    expect($result->analyserUsed)->toBe('ai-orchestrator')
+        ->and($result->failures)->toContain('analyser: ' . AIOrchestratorSecurityWeaknessAnalyser::class)
+        ->and($result->resolvedFindings)->toBe(0);
+});
+
+it('requires a configured provider key and an available provider', function (): void {
+    CapellCore::registerPackage('capell-app/security-analyser', path: (string) realpath(__DIR__ . '/../..'));
+    CapellCore::forcePackageInstalled('capell-app/security-analyser');
+    app()->instance(AIOrchestratorRuntimeSettingsData::class, new AIOrchestratorRuntimeSettingsData(['provider' => 'openai'], [], []));
+    app()->instance(PrismProvider::class, securityReviewProvider('{"findings":[]}'));
+    $analyser = new AIOrchestratorSecurityWeaknessAnalyser;
+    config()->set('prism.providers.openai.api_key', '');
+    expect($analyser->isAvailable())->toBeFalse();
+    config()->set('prism.providers.openai.api_key', 'test-key');
+    expect($analyser->isAvailable())->toBeTrue();
+});

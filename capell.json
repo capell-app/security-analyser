@@ -1,0 +1,127 @@
+{
+    "manifest-version": 3,
+    "name": "capell-app/security-analyser",
+    "slug": "security-analyser",
+    "displayName": "Security Analyser",
+    "kind": "package",
+    "capellApiVersion": "^1.0",
+    "version": "1.0.0",
+    "description": "Advice-only AI security review for the Core security scan.",
+    "product": {
+        "group": "Capell Essentials",
+        "tier": "free",
+        "bundle": "foundation"
+    },
+    "namespace": "Capell\\SecurityAnalyser",
+    "surfaces": [],
+    "dependencies": {
+        "requires": ["capell-app/core", "capell-app/ai-orchestrator"],
+        "supports": [],
+        "conflicts": []
+    },
+    "providers": {
+        "metadata": [],
+        "install": [],
+        "runtime": [
+            "Capell\\SecurityAnalyser\\Providers\\SecurityAnalyserServiceProvider"
+        ],
+        "admin": [],
+        "frontend": []
+    },
+    "contributes": [],
+    "database": {
+        "migrations": false,
+        "settings": false,
+        "requiredTables": []
+    },
+    "commands": {
+        "install": null,
+        "setup": null,
+        "demo": null,
+        "doctor": null
+    },
+    "actions": {},
+    "settings": [],
+    "permissions": [],
+    "capabilities": ["security-analyser"],
+    "security": {
+        "riskTier": "sensitive",
+        "publicSurface": {
+            "routeNames": [],
+            "auth": "none",
+            "csrfExemptRoutes": [],
+            "signedRoutes": [],
+            "tokenizedRoutes": [],
+            "webhookRoutes": [],
+            "throttledRoutes": []
+        },
+        "sensitiveData": {
+            "encryptedFields": [],
+            "hashedTokenFields": [],
+            "redactedOutputClasses": [
+                "Capell\\SecurityAnalyser\\Actions\\BuildSecurityPosturePromptAction"
+            ],
+            "plaintextJustifications": []
+        },
+        "publicOutput": {
+            "cacheSafe": true,
+            "forbidAuthoringSurface": true,
+            "forbidSecrets": true,
+            "forbidPublicBladeQueries": true
+        },
+        "externalHttpClients": {
+            "requiresTimeouts": true,
+            "requiresSecretRedaction": true,
+            "clients": [
+                "Capell\\SecurityAnalyser\\Actions\\RunSecurityPostureReviewAction"
+            ]
+        },
+        "adminSurface": {
+            "authorization": "none",
+            "permissions": []
+        }
+    },
+    "performance": {
+        "frontendRenderBudgetMs": 0,
+        "adminQueryBudget": 40,
+        "cacheTags": [],
+        "cacheSafety": {
+            "cacheable": false,
+            "variesBy": [],
+            "sensitiveOutput": false,
+            "invalidationSources": [],
+            "queueInvalidation": false
+        }
+    },
+    "healthChecks": [],
+    "commercial": {
+        "proposedLicense": "free",
+        "requestedCertification": "first-party",
+        "supportPolicy": "standard",
+        "privateDocsRequested": false
+    },
+    "marketplace": {
+        "summary": "Advice-only AI security review for the Core security scan.",
+        "problem": "A team reviewing a Core security scan may need help interpreting its findings.",
+        "outcome": "A site team has advice available for the Core security scan.",
+        "faq": [
+            {
+                "question": "What does the analyser review?",
+                "answer": "It provides AI security review for the Core security scan."
+            },
+            {
+                "question": "Does the analyser change security settings?",
+                "answer": "Its review is advice-only."
+            },
+            {
+                "question": "Is there a separate package screen?",
+                "answer": "The package manifest declares no package surface."
+            }
+        ],
+        "screenshots": [],
+        "categories": ["operations"]
+    },
+    "contributionTraceability": {
+        "deferredContributions": []
+    }
+}
