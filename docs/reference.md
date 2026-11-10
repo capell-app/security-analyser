@@ -30,6 +30,10 @@ Security Analyser is an **Available**, **No schema impact** Capell package in th
 - `BuildSecurityPosturePromptAction`
 - `RunSecurityPostureReviewAction`
 
+### Health checks
+
+- `Capell\SecurityAnalyser\Health\SecurityAnalyserHealthCheck`
+
 
 ## Data Model
 

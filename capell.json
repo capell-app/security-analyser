@@ -93,7 +93,15 @@
             "queueInvalidation": false
         }
     },
-    "healthChecks": [],
+    "healthChecks": [
+        {
+            "key": "security-analyser.ai-review",
+            "label": "Security Analyser is attached to the security scan and registered with AI Orchestrator.",
+            "class": "Capell\\SecurityAnalyser\\Health\\SecurityAnalyserHealthCheck",
+            "severity": "warning",
+            "surface": "admin"
+        }
+    ],
     "commercial": {
         "proposedLicense": "free",
         "requestedCertification": "first-party",
