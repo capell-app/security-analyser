@@ -1,0 +1,86 @@
+[
+    {
+        "claim": "Once a day, you can have Capell's security scan ask an AI model for a second opinion.",
+        "evidence": [
+            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
+            "src/Providers/SecurityAnalyserServiceProvider.php",
+            "config/capell-security-analyser.php"
+        ]
+    },
+    {
+        "claim": "The advice appears on the Security page marked as coming from the analyser.",
+        "evidence": ["src/Support/AIOrchestratorSecurityWeaknessAnalyser.php"]
+    },
+    {
+        "claim": "Each piece shows its severity, a short summary and any evidence the model cites.",
+        "evidence": [
+            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
+            "src/Actions/RunSecurityPostureReviewAction.php"
+        ]
+    },
+    {
+        "claim": "The built-in checks run whether or not you use it.",
+        "evidence": [
+            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
+            "src/Exceptions/SecurityAnalyserReviewFailedException.php"
+        ]
+    },
+    {
+        "claim": "You choose the AI provider in AI Orchestrator.",
+        "evidence": [
+            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
+            "src/Support/SecurityAnalyserAIOrchestratorModule.php"
+        ]
+    },
+    {
+        "claim": "OpenAI, Anthropic and Gemini also need a key in the server's configuration, which a developer sets.",
+        "evidence": ["src/Support/AIOrchestratorSecurityWeaknessAnalyser.php"]
+    },
+    {
+        "claim": "Ollama needs none.",
+        "evidence": ["src/Support/AIOrchestratorSecurityWeaknessAnalyser.php"]
+    },
+    {
+        "claim": "A global administrator can also get advice at any time with the Run scan now button on the Security page.",
+        "evidence": [
+            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
+            "src/Support/SecurityAnalyserAIOrchestratorModule.php"
+        ]
+    },
+    {
+        "claim": "Each time, the model gets one request, listing the Capell version, the names of the built-in checks, and installed packages with versions, update settings and trusted and enabled status.",
+        "evidence": ["src/Actions/BuildSecurityPosturePromptAction.php"]
+    },
+    {
+        "claim": "It adds any known security advisories for them and a few on or off settings such as debug mode.",
+        "evidence": ["src/Actions/BuildSecurityPosturePromptAction.php"]
+    },
+    {
+        "claim": "Anything that looks like a password or key is left out first.",
+        "evidence": [
+            "src/Actions/BuildSecurityPosturePromptAction.php",
+            "config/capell-security-analyser.php"
+        ]
+    },
+    {
+        "claim": "The model cannot see your code, live pages, account details or other settings, and Capell keeps only its advice on the kinds of problem the built-in scan already knows.",
+        "evidence": [
+            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
+            "src/Actions/RunSecurityPostureReviewAction.php"
+        ]
+    },
+    {
+        "claim": "It makes no changes, and an answer with nothing flagged does not mean the site is sound.",
+        "evidence": [
+            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
+            "src/Actions/BuildSecurityPosturePromptAction.php"
+        ]
+    },
+    {
+        "claim": "What you get is advice to read beside the built-in findings.",
+        "evidence": [
+            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
+            "src/Actions/BuildSecurityPosturePromptAction.php"
+        ]
+    }
+]

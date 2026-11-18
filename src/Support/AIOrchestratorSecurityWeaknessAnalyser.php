@@ -65,7 +65,10 @@ final class AIOrchestratorSecurityWeaknessAnalyser implements SecurityWeaknessAn
     {
         try {
             $prompt = BuildSecurityPosturePromptAction::run($inventory);
-            $items = RunAIOrchestratorCapabilityAction::run(new AIOrchestratorRunData('security-analyser', 'review-posture', $prompt));
+            // A signed-in user starting the scan is authorised against the review ability;
+            // only runs with no user (console, scheduler) are treated as internal.
+            $actor = auth()->user();
+            $items = RunAIOrchestratorCapabilityAction::run(new AIOrchestratorRunData('security-analyser', 'review-posture', $prompt, actor: $actor, internal: $actor === null));
             if (! is_array($items) || ! array_is_list($items)) {
                 throw new UnexpectedValueException('Invalid security review result.');
             }

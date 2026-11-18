@@ -2,27 +2,25 @@
 
 <!-- prettier-ignore-start -->
 
-## What It Does
+Once a day, you can have Capell's security scan ask an AI model for a second opinion. The advice appears on the Security page marked as coming from the analyser. Each piece shows its severity, a short summary and any evidence the model cites. The built-in checks run whether or not you use it.
 
-Security Analyser adds an advice-only AI review step to the Core security scan, turning a bounded posture inventory into findings recorded next to the built-in checks.
+You choose the AI provider in AI Orchestrator. OpenAI, Anthropic and Gemini also need a key in the server's configuration, which a developer sets. Ollama needs none. A global administrator can also get advice at any time with the Run scan now button on the Security page. Each time, the model gets one request, listing the Capell version, the names of the built-in checks, and installed packages with versions, update settings and trusted and enabled status. It adds any known security advisories for them and a few on or off settings such as debug mode. Anything that looks like a password or key is left out first.
+
+The model cannot see your code, live pages, account details or other settings, and Capell keeps only its advice on the kinds of problem the built-in scan already knows. It makes no changes, and an answer with nothing flagged does not mean the site is sound. What you get is advice to read beside the built-in findings.
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/extensions/security-analyser).
 - **Licence:** Published under MIT in `composer.json`.
 - **Requires:** `PHP ^8.3`, `capell-app/core ^1.0.76`, `capell-app/ai-orchestrator ^1.0.1`.
 - **Install:** `composer require capell-app/security-analyser`.
 
-Operators see analyser findings on the Security page and in the scan output with the source marked as analyser. Findings never apply changes on their own.
-
-## Who It Is For
-
-**For developers:** The prompt builder and review run live in typed Actions behind Core's analyser contract, so the model provider and prompt can change without touching the scan.
-
-**For teams:** Teams get forward-looking security advice from each scan without sending configuration values to the model.
-
 ## Quick Start
 
 1. Install the package: `composer require capell-app/security-analyser`.
 2. Verify the package provider and manifest contributions are registered in the host app.
+
+## For Developers
+
+The prompt builder and review run live in typed Actions behind Core's analyser contract, so the model provider and prompt can change without touching the scan.
 
 ## Configure
 

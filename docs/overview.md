@@ -2,6 +2,12 @@
 
 <!-- prettier-ignore-start -->
 
+Once a day, you can have Capell's security scan ask an AI model for a second opinion. The advice appears on the Security page marked as coming from the analyser. Each piece shows its severity, a short summary and any evidence the model cites. The built-in checks run whether or not you use it.
+
+You choose the AI provider in AI Orchestrator. OpenAI, Anthropic and Gemini also need a key in the server's configuration, which a developer sets. Ollama needs none. A global administrator can also get advice at any time with the Run scan now button on the Security page. Each time, the model gets one request, listing the Capell version, the names of the built-in checks, and installed packages with versions, update settings and trusted and enabled status. It adds any known security advisories for them and a few on or off settings such as debug mode. Anything that looks like a password or key is left out first.
+
+The model cannot see your code, live pages, account details or other settings, and Capell keeps only its advice on the kinds of problem the built-in scan already knows. It makes no changes, and an answer with nothing flagged does not mean the site is sound. What you get is advice to read beside the built-in findings.
+
 ## What it does
 
 Security Analyser adds a forward-looking review step to Capell's security scan. When the scan runs (the scheduled scan, the Security page, or the scan command described in the README), the package sends a bounded summary of the installation's posture to the AI model configured in AI Orchestrator and turns the model's answer into advice-only findings. Core records them with the source **analyser** next to the built-in and advisory findings.

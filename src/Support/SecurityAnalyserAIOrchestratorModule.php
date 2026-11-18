@@ -12,6 +12,11 @@ use Override;
 
 final class SecurityAnalyserAIOrchestratorModule implements AIOrchestratorModule
 {
+    public const string REVIEW_POSTURE_ABILITY = 'capell-security-analyser.review-posture';
+
+    /** Permission a non-admin user needs; matches the host's Shield default format. */
+    public const string REVIEW_POSTURE_PERMISSION = 'ReviewPosture:SecurityAnalyser';
+
     #[Override]
     public function key(): string
     {
@@ -33,7 +38,7 @@ final class SecurityAnalyserAIOrchestratorModule implements AIOrchestratorModule
             description: (string) __('capell-security-analyser::security-analyser.description'),
             actionClass: RunSecurityPostureReviewAction::class,
             approvalLevel: AIOrchestratorApprovalLevel::None,
-            requiredAbility: null,
+            requiredAbility: self::REVIEW_POSTURE_ABILITY,
         )];
     }
 }

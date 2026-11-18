@@ -9,7 +9,7 @@ it('declares its dependencies and sensitive, route-less security surface', funct
 
     expect(data_get($manifest, 'dependencies.requires'))->toContain('capell-app/core', 'capell-app/ai-orchestrator')
         ->and(data_get($composer, 'require'))->toHaveKeys(['capell-app/core', 'capell-app/ai-orchestrator'])
-        ->and(data_get($manifest, 'capabilities'))->toContain('security-analyser')
+        ->and(data_get($manifest, 'capabilities'))->toBe([])
         ->and(data_get($manifest, 'security.riskTier'))->toBe('sensitive')
         ->and(data_get($manifest, 'security.externalHttpClients.clients'))->toBe(['Capell\\SecurityAnalyser\\Actions\\RunSecurityPostureReviewAction'])
         ->and(data_get($manifest, 'security.externalHttpClients.requiresSecretRedaction'))->toBeTrue()

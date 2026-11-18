@@ -6,7 +6,7 @@ Developer reference for `capell-app/security-analyser`. Start with the [README](
 
 ## Package Details
 
-Security Analyser is an **Available**, **No schema impact** Capell package in the **Capell Essentials** product group. It ships as `capell-app/security-analyser` and extends these surfaces: none declared.
+Security Analyser is an **Available** Capell package in the **Capell Essentials** product group. It ships as `capell-app/security-analyser` and extends these surfaces: none declared.
 
 - Status: Available
 - Tier: free

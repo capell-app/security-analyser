@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use Capell\AIOrchestrator\Actions\RunAIOrchestratorCapabilityAction;
+use Capell\AIOrchestrator\Data\AIOrchestratorRunData;
 use Capell\AIOrchestrator\Data\AIOrchestratorRuntimeSettingsData;
 use Capell\AIOrchestrator\Support\Ai\AiResponse;
 use Capell\AIOrchestrator\Support\Ai\PrismProvider;
@@ -20,6 +22,10 @@ use Capell\SecurityAnalyser\Providers\SecurityAnalyserServiceProvider;
 use Capell\SecurityAnalyser\Support\AIOrchestratorSecurityWeaknessAnalyser;
 use Capell\SecurityAnalyser\Support\SecurityAnalyserAIOrchestratorModule;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Auth\Access\Authorizable;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 
 function securityInventory(): SecurityPostureInventoryData
@@ -160,4 +166,101 @@ it('requires a configured provider key and an available provider', function (): 
     expect($analyser->isAvailable())->toBeFalse();
     config()->set('prism.providers.openai.api_key', 'test-key');
     expect($analyser->isAvailable())->toBeTrue();
+});
+
+function securityReviewActor(bool $permitted): Authenticatable
+{
+    return new class($permitted) implements Authenticatable, Authorizable
+    {
+        public function __construct(private readonly bool $permitted) {}
+
+        /**
+         * @param  iterable<string>|string  $abilities
+         * @param  array<mixed>|mixed  $arguments
+         */
+        public function can($abilities, $arguments = []): bool
+        {
+            return false;
+        }
+
+        public function hasRole(string $role): bool
+        {
+            return false;
+        }
+
+        public function hasPermissionTo(string $permission): bool
+        {
+            return $this->permitted && $permission === SecurityAnalyserAIOrchestratorModule::REVIEW_POSTURE_PERMISSION;
+        }
+
+        public function getAuthIdentifierName(): string
+        {
+            return 'id';
+        }
+
+        public function getAuthIdentifier(): int
+        {
+            return 1;
+        }
+
+        public function getAuthPasswordName(): string
+        {
+            return 'password';
+        }
+
+        public function getAuthPassword(): string
+        {
+            return '';
+        }
+
+        public function getRememberToken(): ?string
+        {
+            return null;
+        }
+
+        public function setRememberToken($value): void {}
+
+        public function getRememberTokenName(): string
+        {
+            return 'remember_token';
+        }
+    };
+}
+
+it('denies review-posture to a user without the ability and allows one with it', function (): void {
+    CapellCore::registerPackage('capell-app/security-analyser', path: (string) realpath(__DIR__ . '/../..'));
+    CapellCore::forcePackageInstalled('capell-app/security-analyser');
+    app()->register(SecurityAnalyserServiceProvider::class);
+    app()->instance(PrismProvider::class, securityReviewProvider(json_encode(['findings' => []], JSON_THROW_ON_ERROR)));
+    $prompt = BuildSecurityPosturePromptAction::run(securityInventory());
+
+    expect(fn (): mixed => RunAIOrchestratorCapabilityAction::run(new AIOrchestratorRunData('security-analyser', 'review-posture', $prompt, actor: securityReviewActor(false))))
+        ->toThrow(AuthorizationException::class)
+        ->and(fn (): mixed => RunAIOrchestratorCapabilityAction::run(new AIOrchestratorRunData('security-analyser', 'review-posture', $prompt)))
+        ->toThrow(AuthorizationException::class)
+        ->and(Gate::forUser(securityReviewActor(true))->allows(SecurityAnalyserAIOrchestratorModule::REVIEW_POSTURE_ABILITY))->toBeTrue()
+        ->and(RunAIOrchestratorCapabilityAction::run(new AIOrchestratorRunData('security-analyser', 'review-posture', $prompt, actor: securityReviewActor(true))))->toBe([]);
+});
+
+it('still runs the analyser internally without an acting user', function (): void {
+    CapellCore::registerPackage('capell-app/security-analyser', path: (string) realpath(__DIR__ . '/../..'));
+    CapellCore::forcePackageInstalled('capell-app/security-analyser');
+    app()->register(SecurityAnalyserServiceProvider::class);
+    app()->instance(PrismProvider::class, securityReviewProvider(json_encode(['findings' => []], JSON_THROW_ON_ERROR)));
+
+    expect((new AIOrchestratorSecurityWeaknessAnalyser)->analyse(securityInventory()))->toBe([]);
+});
+
+it('refuses the review for a signed-in user without the ability and runs it with the ability', function (): void {
+    CapellCore::registerPackage('capell-app/security-analyser', path: (string) realpath(__DIR__ . '/../..'));
+    CapellCore::forcePackageInstalled('capell-app/security-analyser');
+    app()->register(SecurityAnalyserServiceProvider::class);
+    app()->instance(PrismProvider::class, securityReviewProvider(json_encode(['findings' => []], JSON_THROW_ON_ERROR)));
+    $analyser = new AIOrchestratorSecurityWeaknessAnalyser;
+
+    auth()->setUser(securityReviewActor(false));
+    expect(fn (): array => $analyser->analyse(securityInventory()))->toThrow(SecurityAnalyserReviewFailedException::class);
+
+    auth()->setUser(securityReviewActor(true));
+    expect($analyser->analyse(securityInventory()))->toBe([]);
 });

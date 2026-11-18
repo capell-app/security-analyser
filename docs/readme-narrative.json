@@ -1,21 +1,4 @@
 {
-    "whatThisPluginAdds": {
-        "text": "Security Analyser adds an advice-only AI review step to the Core security scan, turning a bounded posture inventory into findings recorded next to the built-in checks.",
-        "evidence": [
-            "src/Actions/BuildSecurityPosturePromptAction.php",
-            "src/Actions/RunSecurityPostureReviewAction.php",
-            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
-            "tests/Feature/SecurityAnalyserTest.php"
-        ]
-    },
-    "surfaceOutcome": {
-        "text": "Operators see analyser findings on the Security page and in the scan output with the source marked as analyser. Findings never apply changes on their own.",
-        "evidence": [
-            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
-            "docs/overview.admin.md",
-            "tests/Feature/SecurityAnalyserTest.php"
-        ]
-    },
     "whyItMatters": {
         "developers": {
             "text": "The prompt builder and review run live in typed Actions behind Core's analyser contract, so the model provider and prompt can change without touching the scan.",
@@ -23,13 +6,6 @@
                 "src/Actions/BuildSecurityPosturePromptAction.php",
                 "src/Support/SecurityAnalyserAIOrchestratorModule.php",
                 "src/Providers/SecurityAnalyserServiceProvider.php"
-            ]
-        },
-        "teams": {
-            "text": "Teams get forward-looking security advice from each scan without sending configuration values to the model.",
-            "evidence": [
-                "src/Actions/BuildSecurityPosturePromptAction.php",
-                "src/Actions/RunSecurityPostureReviewAction.php"
             ]
         }
     }

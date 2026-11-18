@@ -6,7 +6,7 @@
     "kind": "package",
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
-    "description": "Advice-only AI security review for the Core security scan.",
+    "description": "Adds AI-written advice to Capell's security scan from a list of installed packages, their versions and a few settings.",
     "product": {
         "group": "Capell Essentials",
         "tier": "free",
@@ -43,7 +43,7 @@
     "actions": {},
     "settings": [],
     "permissions": [],
-    "capabilities": ["security-analyser"],
+    "capabilities": [],
     "security": {
         "riskTier": "sensitive",
         "publicSurface": {
@@ -109,21 +109,26 @@
         "privateDocsRequested": false
     },
     "marketplace": {
-        "summary": "Advice-only AI security review for the Core security scan.",
-        "problem": "A team reviewing a Core security scan may need help interpreting its findings.",
-        "outcome": "A site team has advice available for the Core security scan.",
+        "summary": "Get a second opinion from an AI model beside the built-in security findings, which keep running either way.",
+        "description": "Add a second opinion to the security scan. During the daily scan an AI model reviews a redacted summary of your installed packages and a few settings, and its advice appears beside the built-in findings with a severity and a summary. You choose the AI service in AI Orchestrator, and advice never changes your site.",
+        "problem": "When I review the security scan, I want a second opinion alongside the built-in checks.",
+        "outcome": "The Security page shows advice from the analyser, each piece with a severity and a summary.",
         "faq": [
             {
-                "question": "What does the analyser review?",
-                "answer": "It provides AI security review for the Core security scan."
+                "question": "Do I need an AI account to use it?",
+                "answer": "You choose the AI provider in AI Orchestrator. OpenAI, Anthropic and Gemini also need a key in the server's configuration, which a developer sets, while Ollama needs none."
             },
             {
-                "question": "Does the analyser change security settings?",
-                "answer": "Its review is advice-only."
+                "question": "Does the AI model see my code or my pages?",
+                "answer": "No. Each time, the model gets one request listing the Capell version, the names of the built-in checks, installed packages with their versions and update settings, published security advisories for those packages, and a few on or off settings. Anything that looks like a password or key is left out first."
             },
             {
-                "question": "Is there a separate package screen?",
-                "answer": "The package manifest declares no package surface."
+                "question": "Will it change my security settings?",
+                "answer": "No. It only adds advice to the Security page, marked as coming from the analyser, and it makes no changes to the site."
+            },
+            {
+                "question": "If the analyser flags nothing, is my site sound?",
+                "answer": "No. An answer with nothing flagged does not mean the site is sound, so read it beside the built-in findings, which run whether or not you use the analyser."
             }
         ],
         "screenshots": [],

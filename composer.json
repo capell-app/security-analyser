@@ -1,6 +1,6 @@
 {
     "name": "capell-app/security-analyser",
-    "description": "Advice-only AI security review for the Core security scan.",
+    "description": "AI-written advice on the Capell security scan, based on installed packages and a few settings.",
     "type": "library",
     "license": "MIT",
     "require": {
