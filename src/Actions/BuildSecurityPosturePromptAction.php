@@ -14,6 +14,12 @@ final class BuildSecurityPosturePromptAction
     use AsFake;
     use AsObject;
 
+    /** Core facts that only say whether something is set, never what it is. */
+    private const array PRESENCE_FACTS = ['app.key_present'];
+
+    /** Core facts whose values are short names of a setting, such as an environment or driver. */
+    private const array SETTING_FACTS = ['app.env', 'app.url_scheme', 'session.same_site', 'queue.default', 'cache.default'];
+
     public function handle(SecurityPostureInventoryData $inventory): string
     {
         $configuredBudget = config('capell-security-analyser.prompt_byte_budget', 49152);
@@ -27,16 +33,19 @@ final class BuildSecurityPosturePromptAction
         foreach ($ids as $id) {
             $this->append($data, 'registered_weakness_ids', $id, $budget);
         }
+
         $version = $this->safeAtom($inventory->capellVersion);
         if ($version !== null) {
             $this->add($data, 'capell_version', $version, $budget);
         }
+
         $this->add($data, 'installed_packages', [], $budget);
         foreach ($inventory->installedPackages as $package) {
             $name = $this->safeAtom($package->composerName);
             if ($name === null) {
                 continue;
             }
+
             $this->append($data, 'installed_packages', [
                 'name' => $name,
                 'version' => $this->safeAtom($package->version),
@@ -45,12 +54,13 @@ final class BuildSecurityPosturePromptAction
                 'auto_update_policy' => $this->safeAtom($package->autoUpdatePolicy),
             ], $budget);
         }
+
         $this->add($data, 'environment', [], $budget);
         foreach ($inventory->environment as $key => $value) {
-            // Only boolean facts are forwarded: free-form environment values may contain secrets.
-            if (! is_bool($value) || $this->unsafe($key) || preg_match('/\A[a-z][a-z0-9._-]{0,79}\z/', $key) !== 1) {
+            if (! $this->forwardableFact($key, $value)) {
                 continue;
             }
+
             $candidate = $data;
             $environment = is_array($candidate['environment'] ?? null) ? $candidate['environment'] : [];
             $environment[$key] = $value;
@@ -59,6 +69,7 @@ final class BuildSecurityPosturePromptAction
                 $data = $candidate;
             }
         }
+
         $this->add($data, 'advisories', [], $budget);
         foreach ($inventory->advisories as $advisory) {
             $id = $this->safeAtom($advisory->identifier);
@@ -66,6 +77,7 @@ final class BuildSecurityPosturePromptAction
             if ($id === null || $name === null) {
                 continue;
             }
+
             $this->append($data, 'advisories', [
                 'identifier' => $id,
                 'package' => $name,
@@ -76,6 +88,28 @@ final class BuildSecurityPosturePromptAction
         }
 
         return json_encode($data === [] ? (object) [] : $data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+
+    /**
+     * Booleans cannot carry a secret, so they are forwarded unless the fact name looks sensitive.
+     * Core's own presence and enumerated-setting facts are named explicitly so that the redaction
+     * patterns (which would match "key") do not hide the facts the review most needs.
+     */
+    private function forwardableFact(string $key, mixed $value): bool
+    {
+        if (preg_match('/\A[a-z][a-z0-9._-]{0,79}\z/', $key) !== 1) {
+            return false;
+        }
+
+        if (is_bool($value)) {
+            return in_array($key, self::PRESENCE_FACTS, true) || ! $this->unsafe($key);
+        }
+
+        // Free-form text may contain secrets; only short enumerated settings from Core are forwarded.
+        return in_array($key, self::SETTING_FACTS, true)
+            && is_string($value)
+            && preg_match('/\A[a-z0-9][a-z0-9._-]{0,39}\z/i', $value) === 1
+            && ! $this->unsafe($value);
     }
 
     private function safeAtom(?string $value): ?string
@@ -94,13 +128,8 @@ final class BuildSecurityPosturePromptAction
         if (! is_array($patterns)) {
             return true;
         }
-        foreach ([...$mandatory, ...$patterns] as $pattern) {
-            if (! is_string($pattern) || @preg_match($pattern, $value) !== 0) {
-                return true;
-            }
-        }
 
-        return false;
+        return array_any([...$mandatory, ...$patterns], fn ($pattern): bool => ! is_string($pattern) || @preg_match($pattern, $value) !== 0);
     }
 
     /** @param array<string, mixed> $data */
@@ -119,6 +148,7 @@ final class BuildSecurityPosturePromptAction
         if (! isset($data[$key])) {
             return;
         }
+
         $candidate = $data;
         $section = is_array($candidate[$key]) ? $candidate[$key] : [];
         $section[] = $value;

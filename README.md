@@ -8,14 +8,14 @@ You choose the AI provider in AI Orchestrator. OpenAI, Anthropic and Gemini also
 
 The model cannot see your code, live pages, account details or other settings, and Capell keeps only its advice on the kinds of problem the built-in scan already knows. It makes no changes, and an answer with nothing flagged does not mean the site is sound. What you get is advice to read beside the built-in findings.
 
-- **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/extensions/security-analyser).
+- **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/security-analyser).
 - **Licence:** Published under MIT in `composer.json`.
 - **Requires:** `PHP ^8.3`, `capell-app/core ^1.0.76`, `capell-app/ai-orchestrator ^1.0.1`.
-- **Install:** `composer require capell-app/security-analyser`.
+- **Install:** `composer require capell-app/security-analyser:@beta`.
 
 ## Quick Start
 
-1. Install the package: `composer require capell-app/security-analyser`.
+1. Install the package: `composer require capell-app/security-analyser:@beta`.
 2. Verify the package provider and manifest contributions are registered in the host app.
 
 ## For Developers
@@ -45,7 +45,7 @@ Docs gap: add `docs/screenshots.json` before promoting this package with visual 
 - Required packages: `capell-app/core`, `capell-app/ai-orchestrator`.
 - Admin navigation: no admin page or resource contribution is declared.
 - Admin/editor extensions: none declared.
-- Permissions: no package permission declarations or Shield gates detected; host access rules still apply.
+- Permissions: `ReviewPosture:SecurityAnalyser`.
 - Public routes: none declared.
 - Database changes: no package migrations declared.
 - Config: `config/capell-security-analyser.php`.

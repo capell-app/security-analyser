@@ -42,7 +42,7 @@
     },
     "actions": {},
     "settings": [],
-    "permissions": [],
+    "permissions": ["ReviewPosture:SecurityAnalyser"],
     "capabilities": [],
     "security": {
         "riskTier": "sensitive",
@@ -77,8 +77,8 @@
             ]
         },
         "adminSurface": {
-            "authorization": "none",
-            "permissions": []
+            "authorization": "permissions",
+            "permissions": ["ReviewPosture:SecurityAnalyser"]
         }
     },
     "performance": {
