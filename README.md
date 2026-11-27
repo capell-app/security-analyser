@@ -32,13 +32,8 @@ The prompt builder and review run live in typed Actions behind Core's analyser c
 
 ## Screens And Workflow
 
-Docs gap: add `docs/screenshots.json` before promoting this package with visual workflow claims.
-
-- Admin index screen if the package has a Filament resource.
-- Create/edit screen if editors create records.
-- Settings/configuration screen when settings exist.
-- Frontend output when the package renders public pages.
-- Package detail or install intent screen when marketplace-owned.
+- Security page with analyser advice beside built-in findings (admin).
+- Evidence for one analyser finding (admin).
 
 ## Install Impact
 

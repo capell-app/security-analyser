@@ -1,0 +1,65 @@
+{
+    "package": "security-analyser",
+    "composerName": "capell-app/security-analyser",
+    "generatedFor": "shared-capell-screenshot-runner",
+    "provenancePolicy": "runner-only-v1",
+    "requiresInstalledPackage": true,
+    "outputDirectory": "packages/security-analyser/docs/screenshots",
+    "entries": [
+        {
+            "id": "security-analyser-findings",
+            "title": "Security page with analyser advice beside built-in findings.",
+            "package": "security-analyser",
+            "surface": "admin",
+            "targetType": "admin-surface",
+            "target": "SecurityPage",
+            "required": false,
+            "notes": "The real Security page. Findings are recorded as an analyser scan stores them (advice only, source analyser) beside a built-in finding by a disposable fixture, because the capture makes no AI request.",
+            "useCase": "A site owner reads the analyser advice next to the built-in checks and sees which findings are advice only.",
+            "screenshotPath": "packages/security-analyser/docs/screenshots/security-analyser-findings.png",
+            "scenario": "admin-index",
+            "url": "/screenshot-fixtures/security-analyser/findings",
+            "waitFor": ".fi-ta-table tbody tr",
+            "fullPage": true,
+            "maxHeight": 1090,
+            "evidenceKind": "installed-app-filament-capture",
+            "fixtureKind": "installed-app-disposable-seed",
+            "user": "admin",
+            "colorSchemes": ["light"],
+            "requiresPackages": ["capell-app/security-analyser"]
+        },
+        {
+            "id": "security-analyser-evidence",
+            "title": "Evidence for one analyser finding.",
+            "package": "security-analyser",
+            "surface": "admin",
+            "targetType": "admin-surface",
+            "target": "SecurityPage",
+            "required": false,
+            "notes": "The evidence modal for one analyser finding: the summary, the advice-only note, the evidence the model cited and the recommended action.",
+            "useCase": "A site owner opens a finding to read the cited evidence and the recommended action before deciding what to do.",
+            "screenshotPath": "packages/security-analyser/docs/screenshots/security-analyser-evidence.png",
+            "scenario": "admin-form",
+            "url": "/screenshot-fixtures/security-analyser/findings",
+            "waitFor": ".fi-modal-open",
+            "fullPage": true,
+            "maxHeight": 1090,
+            "evidenceKind": "installed-app-filament-capture",
+            "fixtureKind": "installed-app-disposable-seed",
+            "user": "admin",
+            "colorSchemes": ["light"],
+            "requiresPackages": ["capell-app/security-analyser"],
+            "beforeWait": [
+                {
+                    "type": "click",
+                    "selector": "tr:has-text(\"Session cookies may be sent over plain HTTP\") button:has-text(\"View evidence\")"
+                },
+                {
+                    "type": "waitFor",
+                    "selector": ".fi-modal-open"
+                }
+            ]
+        }
+    ],
+    "notCaptured": []
+}

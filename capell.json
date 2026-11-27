@@ -6,6 +6,7 @@
     "kind": "package",
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
+    "launchStatus": "hidden",
     "description": "Adds AI-written advice to Capell's security scan from a list of installed packages, their versions and a few settings.",
     "product": {
         "group": "Capell Essentials",
