@@ -6,7 +6,7 @@
     "kind": "package",
     "capellApiVersion": "^1.0",
     "version": "1.0.0",
-    "launchStatus": "hidden",
+    "launchStatus": "preview",
     "description": "Adds AI-written advice to Capell's security scan from a list of installed packages, their versions and a few settings.",
     "product": {
         "group": "Capell Essentials",
@@ -132,7 +132,18 @@
                 "answer": "No. An answer with nothing flagged does not mean the site is sound, so read it beside the built-in findings, which run whether or not you use the analyser."
             }
         ],
-        "screenshots": [],
+        "screenshots": [
+            {
+                "path": "docs/screenshots/security-analyser-findings.png",
+                "alt": "The Security page listing one built-in finding and three analyser findings marked as advice only, each with a severity",
+                "caption": "Read the analyser's advice beside the built-in findings, each with its severity and marked as advice only."
+            },
+            {
+                "path": "docs/screenshots/security-analyser-evidence.png",
+                "alt": "The evidence for one analyser finding about session cookies, with the settings the model cited and the recommended action",
+                "caption": "Open a finding to see the evidence the model cited and what it recommends you do."
+            }
+        ],
         "categories": ["operations"]
     },
     "contributionTraceability": {

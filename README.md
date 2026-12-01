@@ -8,7 +8,7 @@ You choose the AI provider in AI Orchestrator. OpenAI, Anthropic and Gemini also
 
 The model cannot see your code, live pages, account details or other settings, and Capell keeps only its advice on the kinds of problem the built-in scan already knows. It makes no changes, and an answer with nothing flagged does not mean the site is sound. What you get is advice to read beside the built-in findings.
 
-- **Price and availability:** Not yet listed on the Capell Marketplace; price and availability are published with the listing.
+- **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/security-analyser).
 - **Licence:** Published under MIT in `composer.json`.
 - **Requires:** `PHP ^8.3`, `capell-app/core ^1.0.76`, `capell-app/ai-orchestrator ^1.0.1`.
 - **Install:** `composer require capell-app/security-analyser:@beta`.
@@ -31,6 +31,10 @@ The prompt builder and review run live in typed Actions behind Core's analyser c
 - Install the required Capell packages at the versions in `composer.json`: `capell-app/core ^1.0.76`, `capell-app/ai-orchestrator ^1.0.1`.
 
 ## Screens And Workflow
+
+![Security page with analyser advice beside built-in findings](docs/screenshots/security-analyser-findings.png)
+
+![Evidence for one analyser finding](docs/screenshots/security-analyser-evidence.png)
 
 - Security page with analyser advice beside built-in findings (admin).
 - Evidence for one analyser finding (admin).
