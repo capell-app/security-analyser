@@ -2,36 +2,45 @@
 
 <!-- prettier-ignore-start -->
 
-Once a day, you can have Capell's security scan ask an AI model for a second opinion. The advice appears on the Security page marked as coming from the analyser. Each piece shows its severity, a short summary and any evidence the model cites. The built-in checks run whether or not you use it.
+With the analyser on and an AI service ready, Capell can ask a model for a second opinion during a security scan. Its advice shows on the Security page, marked as coming from the analyser. You can read its severity and summary, with any evidence kept after safety checks, beside the built-in findings, which still run.
 
-You choose the AI provider in AI Orchestrator. OpenAI, Anthropic and Gemini also need a key in the server's configuration, which a developer sets. Ollama needs none. A global administrator can also get advice at any time with the Run scan now button on the Security page. Each time, the model gets one request, listing the Capell version, the names of the built-in checks, and installed packages with versions, update settings and trusted and enabled status. It adds any known security advisories for them and a few on or off settings such as debug mode. Anything that looks like a password or key is left out first.
+You choose the AI service in AI Orchestrator. OpenAI, Anthropic and Gemini need a key set on the server. Ollama needs none. A user with access to manage the Security page and run the review can use Run scan now. The review sends installed package details, plus known advisories and the names of the checks. It also sends a few on or off flags and short settings such as the site mode or cookie policy. It filters known password and key patterns from these details, but may miss a secret it does not recognise.
 
-The model cannot see your code, live pages, account details or other settings, and Capell keeps only its advice on the kinds of problem the built-in scan already knows. It makes no changes, and an answer with nothing flagged does not mean the site is sound. What you get is advice to read beside the built-in findings.
+The prompt builder does not read your code or browse live pages. It does not read account records. Capell saves the advice it accepts and updates the findings as scans run. The analyser applies no fixes. If it flags nothing, that does not prove your site is safe.
 
-## What it does
+## When the review runs
 
-Security Analyser adds a forward-looking review step to Capell's security scan. When the scan runs (the scheduled scan, the Security page, or the scan command described in the README), the package sends a bounded summary of the installation's posture to the AI model configured in AI Orchestrator and turns the model's answer into advice-only findings. Core records them with the source **analyser** next to the built-in and advisory findings.
+Security Analyser adds a review step to Capell's security scan when both Core's analyser setting and this package are enabled and the AI service is available. Core's scheduled scan runs daily by default; its schedule can be changed or disabled. A scan can also be started from the Security page or with the scan command described in the README.
+
+On the Security page, the user needs page access and management permission to start a scan. The analyser also checks its review ability, granted to global administrators or users with `ReviewPosture:SecurityAnalyser`. Console and scheduled reviews without a signed-in user run internally. AI Orchestrator's policy guardrails still apply.
 
 ## What reaches the model
 
-Only a structured inventory, never your configuration values:
+The prompt builder reads the scan's structured inventory, not source files, live pages or account records. It includes the following details when they pass filtering and fit the byte budget:
 
-- the list of registered weakness ids the model may use, and the installed Capell version;
-- each installed package's name, version, trusted and enabled flags and auto-update policy;
-- boolean posture flags only (for example whether debug mode or secure cookies are on); free-form values, anything whose name or value looks like a key, token, password, credential or connection string, and any value with embedded credentials are dropped before the prompt is built;
-- advisory identifiers, affected and fixed versions.
+- registered weakness ids and the installed Capell version;
+- installed package names, versions, trusted and enabled flags, and auto-update policies;
+- boolean posture facts with non-sensitive names, plus `app.key_present`, which reports whether the application key is set, not its value;
+- short string values for `app.env`, `app.url_scheme`, `session.same_site`, `queue.default` and `cache.default`;
+- advisory identifiers, package names, severity, affected versions and fixed versions.
 
-The prompt is capped at a configurable byte budget (`prompt_byte_budget`, 48 KiB by default). Sections that do not fit are omitted rather than truncated mid-value.
+Package and advisory text must pass character, length and credential-pattern checks. Boolean fact names and the selected string settings are also checked, with the explicit exception for `app.key_present`. Other free-form environment values are omitted. Mandatory patterns and any configured `redaction_patterns` filter recognised credential names, token formats and embedded credentials. This filtering cannot guarantee detection of every secret.
 
-## What it never does
+The prompt is capped at `prompt_byte_budget` (48 KiB by default, also the maximum). Entries or sections that do not fit are omitted rather than cut mid-value. The review calls AI Orchestrator once; its provider may use a cached response or retry an external request.
 
-- It never changes anything. Analyser findings are advice only: Core marks them as not remediable, and the approved-fix automation ignores them.
-- It never invents weaknesses. A finding must name a weakness id that is registered in Core; anything else is dropped and counted in the log.
-- It never logs prompts or model output. A failed or malformed review is logged with the exception class only, and the scan records the analyser as failed so earlier analyser findings stay open instead of being resolved against an empty answer.
+## What Capell saves
+
+The package accepts findings only for registered weakness ids and validates their fields. Core records accepted findings with the source **analyser**, sanitises the output and updates finding statuses as scans run. Evidence may be filtered or replaced by a truncation marker when the sanitised map exceeds 8,192 bytes; the page does not promise every item the model returned.
+
+The analyser applies no fixes or security-setting changes. Its findings are marked as not remediable, and Core's approved-fix automation excludes them. A scan can separately apply approved fixes for built-in findings. An empty analyser answer does not establish that the site is secure.
+
+The analyser's own failure warning records the exception class rather than the prompt or response body. A failed or malformed review is reported to Core as a failure, so it does not resolve earlier findings against an empty answer. AI Orchestrator's logging, usage recording and cache are separate from this warning.
 
 ## Turn it off or tune it
 
-Set `capell-security-analyser.enabled` to `false` to keep the package installed but skip the review, or run the scan with `--no-analyser`. `max_findings`, `max_output_tokens`, `model` and `redaction_patterns` are documented in the package config file. The review runs through AI Orchestrator's module `security-analyser` and capability `review-posture`, so AI Orchestrator's provider settings, rate limits and policy guardrails apply.
+Set `capell-security-analyser.enabled` to `false` to skip this package's review, disable `capell.security.analyser.enabled` in Core, or pass `--no-analyser` to the scan command. Core's `capell.security.scan.scheduled` and `capell.security.scan.at` control the scheduled scan. Built-in checks still run when a scan omits the analyser.
+
+The package config also exposes `max_findings`, `max_output_tokens`, `model` and `redaction_patterns`. Reviews use AI Orchestrator's `security-analyser` module and `review-posture` capability, with its AI service settings, rate limits and policy guardrails.
 
 ---
 

@@ -1,6 +1,6 @@
 [
     {
-        "claim": "Once a day, you can have Capell's security scan ask an AI model for a second opinion.",
+        "claim": "With the analyser on and an AI service ready, Capell can ask a model for a second opinion during a security scan.",
         "evidence": [
             "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
             "src/Providers/SecurityAnalyserServiceProvider.php",
@@ -8,32 +8,22 @@
         ]
     },
     {
-        "claim": "The advice appears on the Security page marked as coming from the analyser.",
+        "claim": "Its advice shows on the Security page, marked as coming from the analyser.",
         "evidence": ["src/Support/AIOrchestratorSecurityWeaknessAnalyser.php"]
     },
     {
-        "claim": "Each piece shows its severity, a short summary and any evidence the model cites.",
+        "claim": "You can read its severity and summary, with any evidence kept after safety checks, beside the built-in findings, which still run.",
         "evidence": [
             "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
-            "src/Actions/RunSecurityPostureReviewAction.php"
+            "tests/Feature/SecurityAnalyserTest.php"
         ]
     },
     {
-        "claim": "The built-in checks run whether or not you use it.",
-        "evidence": [
-            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
-            "src/Exceptions/SecurityAnalyserReviewFailedException.php"
-        ]
+        "claim": "You choose the AI service in AI Orchestrator.",
+        "evidence": ["src/Support/AIOrchestratorSecurityWeaknessAnalyser.php"]
     },
     {
-        "claim": "You choose the AI provider in AI Orchestrator.",
-        "evidence": [
-            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
-            "src/Support/SecurityAnalyserAIOrchestratorModule.php"
-        ]
-    },
-    {
-        "claim": "OpenAI, Anthropic and Gemini also need a key in the server's configuration, which a developer sets.",
+        "claim": "OpenAI, Anthropic and Gemini need a key set on the server.",
         "evidence": ["src/Support/AIOrchestratorSecurityWeaknessAnalyser.php"]
     },
     {
@@ -41,46 +31,56 @@
         "evidence": ["src/Support/AIOrchestratorSecurityWeaknessAnalyser.php"]
     },
     {
-        "claim": "A global administrator can also get advice at any time with the Run scan now button on the Security page.",
+        "claim": "A user with access to manage the Security page and run the review can use Run scan now.",
         "evidence": [
             "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
-            "src/Support/SecurityAnalyserAIOrchestratorModule.php"
+            "src/Support/SecurityAnalyserAIOrchestratorModule.php",
+            "src/Providers/SecurityAnalyserServiceProvider.php",
+            "tests/Feature/SecurityAnalyserTest.php"
         ]
     },
     {
-        "claim": "Each time, the model gets one request, listing the Capell version, the names of the built-in checks, and installed packages with versions, update settings and trusted and enabled status.",
+        "claim": "The review sends installed package details, plus known advisories and the names of the checks.",
         "evidence": ["src/Actions/BuildSecurityPosturePromptAction.php"]
     },
     {
-        "claim": "It adds any known security advisories for them and a few on or off settings such as debug mode.",
-        "evidence": ["src/Actions/BuildSecurityPosturePromptAction.php"]
+        "claim": "It also sends a few on or off flags and short settings such as the site mode or cookie policy.",
+        "evidence": [
+            "src/Actions/BuildSecurityPosturePromptAction.php",
+            "tests/Feature/SecurityAnalyserTest.php"
+        ]
     },
     {
-        "claim": "Anything that looks like a password or key is left out first.",
+        "claim": "It filters known password and key patterns from these details, but may miss a secret it does not recognise.",
         "evidence": [
             "src/Actions/BuildSecurityPosturePromptAction.php",
             "config/capell-security-analyser.php"
         ]
     },
     {
-        "claim": "The model cannot see your code, live pages, account details or other settings, and Capell keeps only its advice on the kinds of problem the built-in scan already knows.",
+        "claim": "The prompt builder does not read your code or browse live pages.",
+        "evidence": ["src/Actions/BuildSecurityPosturePromptAction.php"]
+    },
+    {
+        "claim": "It does not read account records.",
+        "evidence": ["src/Actions/BuildSecurityPosturePromptAction.php"]
+    },
+    {
+        "claim": "Capell saves the advice it accepts and updates the findings as scans run.",
         "evidence": [
             "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
-            "src/Actions/RunSecurityPostureReviewAction.php"
+            "tests/Feature/SecurityAnalyserTest.php"
         ]
     },
     {
-        "claim": "It makes no changes, and an answer with nothing flagged does not mean the site is sound.",
-        "evidence": [
-            "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
-            "src/Actions/BuildSecurityPosturePromptAction.php"
-        ]
+        "claim": "The analyser applies no fixes.",
+        "evidence": ["src/Support/AIOrchestratorSecurityWeaknessAnalyser.php"]
     },
     {
-        "claim": "What you get is advice to read beside the built-in findings.",
+        "claim": "If it flags nothing, that does not prove your site is safe.",
         "evidence": [
             "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
-            "src/Actions/BuildSecurityPosturePromptAction.php"
+            "tests/Feature/SecurityAnalyserTest.php"
         ]
     }
 ]

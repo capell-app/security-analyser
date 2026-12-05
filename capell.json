@@ -111,7 +111,7 @@
     },
     "marketplace": {
         "summary": "Get a second opinion from an AI model beside the built-in security findings, which keep running either way.",
-        "description": "Add a second opinion to the security scan. During the daily scan an AI model reviews a redacted summary of your installed packages and a few settings, and its advice appears beside the built-in findings with a severity and a summary. You choose the AI service in AI Orchestrator, and advice never changes your site.",
+        "description": "Use an AI second opinion during security scans when the analyser is enabled and available. It reviews a filtered inventory of packages, advisories and selected settings. Capell saves accepted findings for review. The analyser applies no fixes.",
         "problem": "When I review the security scan, I want a second opinion alongside the built-in checks.",
         "outcome": "The Security page shows advice from the analyser, each piece with a severity and a summary.",
         "faq": [
@@ -121,11 +121,11 @@
             },
             {
                 "question": "Does the AI model see my code or my pages?",
-                "answer": "No. Each time, the model gets one request listing the Capell version, the names of the built-in checks, installed packages with their versions and update settings, published security advisories for those packages, and a few on or off settings. Anything that looks like a password or key is left out first."
+                "answer": "The prompt builder does not read code or live pages. The review submits Capell and installed package details, registered checks, advisory details, on or off flags and selected settings. Those settings include the environment, URL scheme, cookie policy, and queue and cache drivers. Recognised credential patterns are filtered, but filtering cannot guarantee that every secret is caught."
             },
             {
                 "question": "Will it change my security settings?",
-                "answer": "No. It only adds advice to the Security page, marked as coming from the analyser, and it makes no changes to the site."
+                "answer": "The analyser does not change security settings or apply fixes. Capell saves accepted advice as findings on the Security page and updates their status during scans. Core's scan can separately apply approved fixes for built-in findings."
             },
             {
                 "question": "If the analyser flags nothing, is my site sound?",

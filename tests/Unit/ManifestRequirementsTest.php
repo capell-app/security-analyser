@@ -25,3 +25,22 @@ it('declares the permission its review ability checks so install can create it',
 
     expect(data_get($manifest, 'permissions'))->toBe([SecurityAnalyserAIOrchestratorModule::REVIEW_POSTURE_PERMISSION]);
 });
+
+it('does not publish blanket filtering or no-write promises', function (string $relativePath): void {
+    $copy = (string) file_get_contents(dirname(__DIR__, 2) . '/' . $relativePath);
+
+    // These safety claims previously reached both the docs and the listing FAQ.
+    // Filtering recognises patterns; the scan persists and updates findings.
+    expect($copy)->not->toBeEmpty()
+        ->not->toMatch('/anything that looks like a password or key is left out/i')
+        ->not->toMatch('/never changes (?:anything|your site)/i')
+        ->not->toMatch('/makes? no changes(?: to the site)?/i')
+        ->not->toMatch('/never your configuration values/i');
+})->with([
+    'authored introduction' => ['docs/intro.md'],
+    'claim evidence' => ['docs/intro.evidence.json'],
+    'authored admin overview' => ['docs/overview.admin.md'],
+    'generated README' => ['README.md'],
+    'generated overview' => ['docs/overview.md'],
+    'Marketplace description and FAQ' => ['capell.json'],
+]);
