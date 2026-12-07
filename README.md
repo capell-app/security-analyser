@@ -10,7 +10,7 @@ The prompt builder does not read your code or browse live pages. It does not rea
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/security-analyser).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.3`, `capell-app/core ^1.0.76`, `capell-app/ai-orchestrator ^1.0.1`.
+- **Requires:** `PHP ^8.3`, `capell-app/core ^1.0.87`, `capell-app/ai-orchestrator ^1.0.1`.
 - **Install:** `composer require capell-app/security-analyser:@beta`.
 
 ## Quick Start
@@ -28,7 +28,7 @@ The prompt builder and review run live in typed Actions behind Core's analyser c
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/core ^1.0.76`, `capell-app/ai-orchestrator ^1.0.1`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/core ^1.0.87`, `capell-app/ai-orchestrator ^1.0.1`.
 
 ## Screens And Workflow
 

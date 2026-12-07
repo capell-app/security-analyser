@@ -5,7 +5,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "capell-app/core": "^1.0.76",
+        "capell-app/core": "^1.0.87",
         "capell-app/ai-orchestrator": "^1.0.1"
     },
     "require-dev": {
