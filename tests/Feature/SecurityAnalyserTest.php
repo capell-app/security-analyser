@@ -90,7 +90,7 @@ it('builds a bounded inventory prompt without secret-like environment data', fun
     $prompt = BuildSecurityPosturePromptAction::run(securityInventory());
     expect(strlen($prompt))->toBeLessThanOrEqual(300)
         ->and($prompt)->toContain('vendor/example')
-        ->and($prompt)->not->toContain('secret_key', 'database_url', 'password', 'sk-secret-value');
+        ->and($prompt)->not->toContain('secret_key')->not->toContain('database_url')->not->toContain('password')->not->toContain('sk-secret-value');
 });
 
 it('forwards core posture facts the review needs while still dropping secret-like ones', function (): void {
@@ -163,7 +163,7 @@ it('throws a body-free exception on malformed output or provider failure so Core
 
     expect($thrown)->toBeInstanceOf(SecurityAnalyserReviewFailedException::class);
     assert($thrown instanceof SecurityAnalyserReviewFailedException);
-    expect($thrown->getMessage())->not->toContain('private', 'secret')
+    expect($thrown->getMessage())->not->toContain('private')->not->toContain('secret')
         ->and($thrown->getPrevious())->not->toBeNull();
     $log->shouldHaveReceived('warning')->once()->withArgs(fn (string $message, array $context): bool => $message === 'Security analyser review failed.' && array_keys($context) === ['exception'] && ! str_contains(json_encode($context, JSON_THROW_ON_ERROR), 'private'));
 })->with([false, true]);
