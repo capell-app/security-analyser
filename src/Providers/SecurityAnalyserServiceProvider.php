@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Capell\SecurityAnalyser\Providers;
 
 use Capell\AIOrchestrator\Support\AIOrchestratorModuleRegistry;
+use Capell\Core\Contracts\Permissions\UserAccess;
 use Capell\Core\Contracts\Security\SecurityWeaknessAnalyser;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\Packages\AbstractPackageServiceProvider;
@@ -52,16 +53,12 @@ final class SecurityAnalyserServiceProvider extends AbstractPackageServiceProvid
                 return false;
             }
 
-            if (method_exists($user, 'isGlobalAdmin') && $user->isGlobalAdmin() === true) {
+            if (resolve(UserAccess::class)->isGlobalAdministrator($user)) {
                 return true;
             }
 
-            if (! method_exists($user, 'hasPermissionTo')) {
-                return false;
-            }
-
             try {
-                return $user->hasPermissionTo(SecurityAnalyserAIOrchestratorModule::REVIEW_POSTURE_PERMISSION) === true;
+                return resolve(UserAccess::class)->hasPermission($user, SecurityAnalyserAIOrchestratorModule::REVIEW_POSTURE_PERMISSION);
             } catch (Throwable) {
                 // An unregistered permission is a denial, never an error.
                 return false;

@@ -17,6 +17,7 @@ use Capell\Core\Data\Security\SecurityPostureInventoryData;
 use Capell\Core\Facades\CapellCore;
 use Capell\Core\Support\Security\SecurityWeaknessRegistry;
 use Capell\SecurityAnalyser\Actions\BuildSecurityPosturePromptAction;
+use Capell\SecurityAnalyser\Actions\RunSecurityPostureReviewAction;
 use Capell\SecurityAnalyser\Exceptions\SecurityAnalyserReviewFailedException;
 use Capell\SecurityAnalyser\Providers\SecurityAnalyserServiceProvider;
 use Capell\SecurityAnalyser\Support\AIOrchestratorSecurityWeaknessAnalyser;
@@ -223,6 +224,11 @@ function securityReviewActor(bool $permitted): Authenticatable
             return $this->permitted && $permission === SecurityAnalyserAIOrchestratorModule::REVIEW_POSTURE_PERMISSION;
         }
 
+        public function checkPermissionTo(string $permission): bool
+        {
+            return $this->hasPermissionTo($permission);
+        }
+
         public function getAuthIdentifierName(): string
         {
             return 'id';
@@ -295,4 +301,32 @@ it('refuses the review for a signed-in user without the ability and runs it with
 
     auth()->setUser(securityReviewActor(true));
     expect($analyser->analyse(securityInventory()))->toBe([]);
+});
+
+it('asks for a new review each time a person asks, and lets a scheduled one use a recent answer', function (): void {
+    /** @var ArrayObject<int, mixed> $askIds */
+    $askIds = new ArrayObject;
+    app()->instance(PrismProvider::class, new class($askIds) extends PrismProvider
+    {
+        /** @param  ArrayObject<int, mixed>  $askIds */
+        public function __construct(private readonly ArrayObject $askIds)
+        {
+            parent::__construct([]);
+        }
+
+        #[Override]
+        public function chat(array $params): AiResponse
+        {
+            $this->askIds->append($params['ask_id'] ?? null);
+
+            return new AiResponse('{"findings":[]}', 1, 'fake', 0.0);
+        }
+    });
+
+    foreach ([securityReviewActor(true), securityReviewActor(true), null] as $actor) {
+        RunSecurityPostureReviewAction::run(new AIOrchestratorRunData('security-analyser', 'review-posture', 'Inventory', actor: $actor));
+    }
+
+    expect($askIds[0])->toBeString()->not->toBe($askIds[1])
+        ->and($askIds[2])->toBeNull();
 });
