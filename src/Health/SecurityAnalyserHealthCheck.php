@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Capell\SecurityAnalyser\Health;
 
+use Capell\AIOrchestrator\Support\Ai\PrismProvider;
 use Capell\AIOrchestrator\Support\AIOrchestratorModuleRegistry;
 use Capell\Core\Contracts\Extensions\ChecksExtensionHealth;
 use Capell\Core\Contracts\Security\SecurityWeaknessAnalyser;
@@ -29,6 +30,7 @@ final class SecurityAnalyserHealthCheck implements ChecksExtensionHealth
         return collect([
             $check->analyserBoundCheck(),
             $check->moduleRegisteredCheck(),
+            $check->serviceReadyCheck(),
         ]);
     }
 
@@ -72,11 +74,38 @@ final class SecurityAnalyserHealthCheck implements ChecksExtensionHealth
         );
     }
 
+    /** Without a key nothing fails and nothing is ever reviewed, so say so here. */
+    public function serviceReadyCheck(): DoctorCheckResultData
+    {
+        $ready = config('capell-security-analyser.enabled', true) !== true || $this->serviceHasCredentials();
+
+        return new DoctorCheckResultData(
+            label: (string) __('capell-security-analyser::health.service.label'),
+            passed: $ready,
+            message: $ready
+                ? (string) __('capell-security-analyser::health.service.passed')
+                : (string) __('capell-security-analyser::health.service.failed'),
+            remediation: $ready
+                ? null
+                : (string) __('capell-security-analyser::health.service.remediation'),
+            id: 'security-analyser.service.ready',
+        );
+    }
+
+    private function serviceHasCredentials(): bool
+    {
+        try {
+            return resolve(PrismProvider::class)->hasCredentials();
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
     private function analyserIsBound(): bool
     {
         try {
             // The reviewer names itself, so a replacement bound later is detected without assuming its class.
-            return app(SecurityWeaknessAnalyser::class)->name() === (new AIOrchestratorSecurityWeaknessAnalyser)->name();
+            return resolve(SecurityWeaknessAnalyser::class)->name() === (new AIOrchestratorSecurityWeaknessAnalyser)->name();
         } catch (Throwable) {
             return false;
         }

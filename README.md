@@ -4,13 +4,13 @@
 
 With the analyser on and an AI service ready, Capell can ask a model for a second opinion during a security scan. Its advice shows on the Security page, marked as coming from the analyser. You can read its severity and summary, with any evidence kept after safety checks, beside the built-in findings, which still run.
 
-You choose the AI service in AI Orchestrator. OpenAI, Anthropic and Gemini need a key set on the server. Ollama needs none. A user with access to manage the Security page and run the review can use Run scan now. The review sends installed package details, plus known advisories and the names of the checks. It also sends a few on or off flags and short settings such as the site mode or cookie policy. It filters known password and key patterns from these details, but may miss a secret it does not recognise.
+You choose the AI service in AI Orchestrator. OpenAI, Anthropic and Gemini need a key, saved in the AI settings or set on the server. Ollama needs none. The review joins the daily security scan, while Run scan now on the Security page runs the built-in checks. The review sends installed package details, plus known advisories and the names of the checks. It also sends a few on or off flags and short settings such as the site mode or cookie policy. It filters known password and key patterns from these details, but may miss a secret it does not recognise.
 
 The prompt builder does not read your code or browse live pages. It does not read account records. Capell saves the advice it accepts and updates the findings as scans run. The analyser applies no fixes. If it flags nothing, that does not prove your site is safe.
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/security-analyser).
 - **Licence:** Published under MIT in `composer.json`.
-- **Requires:** `PHP ^8.3`, `capell-app/core ^1.0.100`, `capell-app/ai-orchestrator ^1.0.1`.
+- **Requires:** `PHP ^8.3`, `capell-app/core ^1.0.100`, `capell-app/ai-orchestrator ^1.0.53`.
 - **Install:** `composer require capell-app/security-analyser:@beta`.
 
 ## Quick Start
@@ -28,16 +28,17 @@ The prompt builder and review run live in typed Actions behind Core's analyser c
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/core ^1.0.100`, `capell-app/ai-orchestrator ^1.0.1`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/core ^1.0.100`, `capell-app/ai-orchestrator ^1.0.53`.
 
 ## Screens And Workflow
 
-![Security page with analyser advice beside built-in findings](docs/screenshots/security-analyser-findings.png)
+![Close-up of the security findings](docs/screenshots/security-analyser-close-up.webp)
 
-![Evidence for one analyser finding](docs/screenshots/security-analyser-evidence.png)
+![Security page with analyser advice beside built-in findings](docs/screenshots/security-analyser-findings.png)
 
 - Security page with analyser advice beside built-in findings (admin).
 - Evidence for one analyser finding (admin).
+- Close-up of the security findings (admin).
 
 ## Install Impact
 

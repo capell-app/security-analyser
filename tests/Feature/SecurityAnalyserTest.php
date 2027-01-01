@@ -152,6 +152,27 @@ it('parses registered findings and keeps fingerprints stable', function (): void
     $log->shouldHaveReceived('warning')->with('Security analyser dropped invalid findings.', ['count' => 1])->twice();
 });
 
+it('keeps a finding whose evidence repeats a yes or no fact, also from an answer in a code fence', function (): void {
+    $answer = json_encode(['findings' => [
+        ['weakness_id' => 'app.debug_enabled', 'severity' => 'high', 'title' => 'Debug', 'summary' => 'Debug is enabled', 'confidence' => 0.9, 'evidence' => ['app.debug' => true]],
+    ]], JSON_THROW_ON_ERROR);
+    app()->instance(PrismProvider::class, securityReviewProvider("```json\n" . $answer . "\n```"));
+
+    $findings = (new AIOrchestratorSecurityWeaknessAnalyser)->analyse(securityInventory());
+
+    expect($findings)->toHaveCount(1)
+        ->and($findings[0]->evidence)->toBe(['app.debug' => 'true']);
+});
+
+it('reports a failed review when no finding in the answer can be used, never a clean one', function (): void {
+    app()->instance(PrismProvider::class, securityReviewProvider(json_encode(['findings' => [
+        ['weakness_id' => 'app.debug_enabled', 'severity' => 'serious', 'title' => 'Debug', 'summary' => 'Debug is enabled', 'confidence' => 0.9, 'evidence' => []],
+    ]], JSON_THROW_ON_ERROR)));
+
+    expect(fn (): array => (new AIOrchestratorSecurityWeaknessAnalyser)->analyse(securityInventory()))
+        ->toThrow(SecurityAnalyserReviewFailedException::class);
+});
+
 it('throws a body-free exception on malformed output or provider failure so Core keeps earlier findings open', function (bool $throws): void {
     app()->instance(PrismProvider::class, securityReviewProvider('private response body', $throws));
     $log = Log::spy();
@@ -198,6 +219,52 @@ it('requires a configured provider key and an available provider', function (): 
     config()->set('prism.providers.openai.api_key', 'test-key');
     expect($analyser->isAvailable())->toBeTrue();
 });
+
+it('is ready with a key typed into AI settings and none on the server', function (): void {
+    CapellCore::registerPackage('capell-app/security-analyser', path: (string) realpath(__DIR__ . '/../..'));
+    CapellCore::forcePackageInstalled('capell-app/security-analyser');
+    config()->set('prism.providers.openai.api_key', '');
+    app()->instance(PrismProvider::class, new PrismProvider(['provider' => 'openai', 'api_key' => 'saved-in-settings']));
+
+    expect((new AIOrchestratorSecurityWeaknessAnalyser)->isAvailable())->toBeTrue();
+});
+
+it('leaves the review out of a scan where AI calls must wait for a queue worker, so the scan does not fail', function (): void {
+    CapellCore::registerPackage('capell-app/security-analyser', path: (string) realpath(__DIR__ . '/../..'));
+    CapellCore::forcePackageInstalled('capell-app/security-analyser');
+    app()->register(SecurityAnalyserServiceProvider::class);
+    config()->set('prism.providers.openai.api_key', 'test-key');
+    app()->instance(PrismProvider::class, new class([]) extends PrismProvider
+    {
+        #[Override]
+        public function canCallInThisContext(): bool
+        {
+            return false;
+        }
+
+        #[Override]
+        public function chat(array $params): AiResponse
+        {
+            throw new LogicException('AI provider calls must be executed by a queued worker.');
+        }
+    });
+
+    $result = RunSecurityWeaknessScanAction::run();
+
+    expect($result->analyserUsed)->toBeNull()
+        ->and($result->failures)->not->toContain('analyser: ' . AIOrchestratorSecurityWeaknessAnalyser::class);
+});
+
+it('is offered to a signed-in person only with the ability to run the review', function (bool $permitted): void {
+    CapellCore::registerPackage('capell-app/security-analyser', path: (string) realpath(__DIR__ . '/../..'));
+    CapellCore::forcePackageInstalled('capell-app/security-analyser');
+    app()->register(SecurityAnalyserServiceProvider::class);
+    config()->set('prism.providers.openai.api_key', 'test-key');
+    app()->instance(PrismProvider::class, new PrismProvider(['provider' => 'openai']));
+    auth()->setUser(securityReviewActor($permitted));
+
+    expect((new AIOrchestratorSecurityWeaknessAnalyser)->isAvailable())->toBe($permitted);
+})->with(['with it' => true, 'without it' => false]);
 
 function securityReviewActor(bool $permitted): Authenticatable
 {

@@ -4,13 +4,13 @@
 
 With the analyser on and an AI service ready, Capell can ask a model for a second opinion during a security scan. Its advice shows on the Security page, marked as coming from the analyser. You can read its severity and summary, with any evidence kept after safety checks, beside the built-in findings, which still run.
 
-You choose the AI service in AI Orchestrator. OpenAI, Anthropic and Gemini need a key set on the server. Ollama needs none. A user with access to manage the Security page and run the review can use Run scan now. The review sends installed package details, plus known advisories and the names of the checks. It also sends a few on or off flags and short settings such as the site mode or cookie policy. It filters known password and key patterns from these details, but may miss a secret it does not recognise.
+You choose the AI service in AI Orchestrator. OpenAI, Anthropic and Gemini need a key, saved in the AI settings or set on the server. Ollama needs none. The review joins the daily security scan, while Run scan now on the Security page runs the built-in checks. The review sends installed package details, plus known advisories and the names of the checks. It also sends a few on or off flags and short settings such as the site mode or cookie policy. It filters known password and key patterns from these details, but may miss a secret it does not recognise.
 
 The prompt builder does not read your code or browse live pages. It does not read account records. Capell saves the advice it accepts and updates the findings as scans run. The analyser applies no fixes. If it flags nothing, that does not prove your site is safe.
 
 ## When the review runs
 
-Security Analyser adds a review step to Capell's security scan when both Core's analyser setting and this package are enabled and the AI service is available. Core's scheduled scan runs daily by default; its schedule can be changed or disabled. A scan can also be started from the Security page or with the scan command described in the README.
+Security Analyser adds a review step to Capell's security scan when both Core's analyser setting and this package are enabled and the AI service is available. Core's scheduled scan runs daily by default; its schedule can be changed or disabled. A scan can also be started from the Security page or with the scan command described in the README. By default AI Orchestrator refuses AI calls from a web page (`require_queue_for_web`), so **Run scan now** runs the built-in checks and the review joins the daily scan and the command.
 
 On the Security page, the user needs page access and management permission to start a scan. The analyser also checks its review ability, granted to global administrators or users with `ReviewPosture:SecurityAnalyser`. Console and scheduled reviews without a signed-in user run internally. AI Orchestrator's policy guardrails still apply.
 

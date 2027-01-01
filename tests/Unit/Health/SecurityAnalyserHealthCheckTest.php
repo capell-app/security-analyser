@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Capell\AIOrchestrator\Support\Ai\PrismProvider;
 use Capell\AIOrchestrator\Support\AIOrchestratorModuleRegistry;
 use Capell\Core\Contracts\Security\SecurityWeaknessAnalyser;
 use Capell\Core\Support\Security\NullSecurityWeaknessAnalyser;
@@ -17,11 +18,13 @@ it('passes when the analyser is attached and the module is registered', function
         $registry->register(new SecurityAnalyserAIOrchestratorModule);
     }
 
+    config()->set('prism.providers.openai.api_key', 'test-key');
+    app()->instance(PrismProvider::class, new PrismProvider(['provider' => 'openai']));
+
     $results = SecurityAnalyserHealthCheck::runDiagnostics();
 
     expect(SecurityAnalyserHealthCheck::passed())->toBeTrue()
-        ->and($results)->toHaveCount(2)
-        ->and($results->pluck('passed')->all())->toBe([true, true]);
+        ->and($results->pluck('passed')->unique()->all())->toBe([true]);
 });
 
 it('fails with a remediation when another analyser replaces it', function (): void {
@@ -32,4 +35,18 @@ it('fails with a remediation when another analyser replaces it', function (): vo
     expect($result->passed)->toBeFalse()
         ->and($result->remediation)->not->toBeNull()
         ->and(SecurityAnalyserHealthCheck::passed())->toBeFalse();
+});
+
+it('says when no AI service is set up, unless the review is switched off', function (): void {
+    config()->set('prism.providers.openai.api_key', '');
+    app()->instance(PrismProvider::class, new PrismProvider(['provider' => 'openai']));
+
+    $result = (new SecurityAnalyserHealthCheck)->serviceReadyCheck();
+
+    expect($result->passed)->toBeFalse()
+        ->and($result->remediation)->not->toBeNull();
+
+    config()->set('capell-security-analyser.enabled', false);
+
+    expect((new SecurityAnalyserHealthCheck)->serviceReadyCheck()->passed)->toBeTrue();
 });

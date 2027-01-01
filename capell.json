@@ -120,7 +120,7 @@
         "faq": [
             {
                 "question": "Do I need an AI account to use it?",
-                "answer": "You choose the AI provider in AI Orchestrator. OpenAI, Anthropic and Gemini also need a key in the server's configuration, which a developer sets, while Ollama needs none."
+                "answer": "You choose the AI provider in AI Orchestrator. OpenAI, Anthropic and Gemini also need a key, saved in the AI settings or set on the server, while Ollama needs none."
             },
             {
                 "question": "Does the AI model see my code or my pages?",
@@ -136,6 +136,11 @@
             }
         ],
         "screenshots": [
+            {
+                "path": "docs/screenshots/security-analyser-close-up.webp",
+                "alt": "Security findings list with Debug mode is enabled marked Critical, above a finding about session cookies.",
+                "caption": "Risky settings are listed by severity so you know what to fix first."
+            },
             {
                 "path": "docs/screenshots/security-analyser-findings.png",
                 "alt": "The Security page listing one built-in finding and three analyser findings marked as advice only, each with a severity",

@@ -6,7 +6,7 @@
     "require": {
         "php": "^8.3",
         "capell-app/core": "^1.0.100",
-        "capell-app/ai-orchestrator": "^1.0.1"
+        "capell-app/ai-orchestrator": "^1.0.53"
     },
     "require-dev": {
         "pestphp/pest": "^3.0|^4.0|^5.0",

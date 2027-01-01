@@ -23,7 +23,7 @@
         "evidence": ["src/Support/AIOrchestratorSecurityWeaknessAnalyser.php"]
     },
     {
-        "claim": "OpenAI, Anthropic and Gemini need a key set on the server.",
+        "claim": "OpenAI, Anthropic and Gemini need a key, saved in the AI settings or set on the server.",
         "evidence": ["src/Support/AIOrchestratorSecurityWeaknessAnalyser.php"]
     },
     {
@@ -31,7 +31,7 @@
         "evidence": ["src/Support/AIOrchestratorSecurityWeaknessAnalyser.php"]
     },
     {
-        "claim": "A user with access to manage the Security page and run the review can use Run scan now.",
+        "claim": "The review joins the daily security scan, while Run scan now on the Security page runs the built-in checks.",
         "evidence": [
             "src/Support/AIOrchestratorSecurityWeaknessAnalyser.php",
             "src/Support/SecurityAnalyserAIOrchestratorModule.php",
